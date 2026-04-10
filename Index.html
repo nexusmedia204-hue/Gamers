@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameZone | El Universo de los Videojuegos</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --neon-cyan:    #00f5ff;
+      --neon-pink:    #ff006e;
+      --neon-purple:  #7b00ff;
+      --neon-green:   #39ff14;
+      --neon-yellow:  #ffe600;
+      --dark-bg:      #050a14;
+      --dark-card:    #0b1628;
+      --dark-border:  #1a2a44;
+      --text-bright:  #e8f4fd;
+      --text-muted:   #8899aa;
+      --font-display: 'Orbitron', monospace;
+      --font-body:    'Rajdhani', sans-serif;
+      --font-mono:    'Share Tech Mono', monospace;
+    }
+
+    /* ===== RESET & BASE ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--dark-bg);
+      color: var(--text-bright);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--dark-bg); }
+    ::-webkit-scrollbar-thumb { background: var(--neon-cyan); border-radius: 3px; }
+
+    /* Custom cursor */
+    .cursor-dot {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      background: var(--neon-cyan);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.05s ease, background 0.2s ease;
+      box-shadow: 0 0 10px var(--neon-cyan);
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px;
+      height: 36px;
+      border: 2px solid rgba(0, 245, 255, 0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease, width 0.2s ease, height 0.2s ease;
+    }
+
+    /* ===== SCANLINE OVERLAY ===== */
+    .scanlines {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.03) 0px,
+        rgba(0, 0, 0, 0.03) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 9990;
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar-gamezone {
+      background: rgba(5, 10, 20, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--dark-border);
+      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .navbar-brand-text {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 3px;
+      text-decoration: none;
+    }
+    .navbar-brand-text:hover { opacity: 0.85; }
+
+    .nav-link-custom {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted) !important;
+      padding: 0.4rem 1rem !important;
+      transition: color 0.3s, text-shadow 0.3s;
+      text-decoration: none;
+    }
+    .nav-link-custom:hover {
+      color: var(--neon-cyan) !important;
+      text-shadow: 0 0 12px var(--neon-cyan);
+    }
+
+    /* ===== HERO SECTION ===== */
+    .hero-section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 100%, rgba(0, 245, 255, 0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 80% 20%, rgba(123, 0, 255, 0.1) 0%, transparent 60%),
+        var(--dark-bg);
+    }
+
+    /* Animated grid background */
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 245, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 245, 255, 0.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridScroll 25s linear infinite;
+    }
+    @keyframes gridScroll {
+      0%   { background-position: 0 0; }
+      100% { background-position: 60px 60px; }
+    }
+
+    /* Floating particles */
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: var(--neon-cyan);
+      border-radius: 50%;
+      animation: floatUp linear infinite;
+      opacity: 0;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 8vw, 7rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 4px;
+      animation: heroReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+    }
+    @keyframes heroReveal {
+      from { opacity: 0; transform: translateY(60px) skewY(3deg); }
+      to   { opacity: 1; transform: translateY(0) skewY(0); }
+    }
+
+    .hero-title .line-cyan  { color: var(--neon-cyan); text-shadow: 0 0 30px rgba(0, 245, 255, 0.5); }
+    .hero-title .line-pink  { color: var(--neon-pink); text-shadow: 0 0 30px rgba(255, 0, 110, 0.5); }
+
+    .hero-subtitle {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--neon-cyan);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      animation: heroReveal 1.2s 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+    }
+
+    .hero-desc {
+      font-size: 1.2rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      max-width: 560px;
+      line-height: 1.7;
+      animation: heroReveal 1.2s 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+    }
+
+    .btn-neon {
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 0.85rem 2.5rem;
+      border: 1.5px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      background: transparent;
+      text-decoration: none;
+      display: inline-block;
+      position: relative;
+      overflow: hidden;
+      transition: color 0.3s;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      animation: heroReveal 1.2s 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+    }
+    .btn-neon::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--neon-cyan);
+      transform: translateX(-105%);
+      transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+      z-index: -1;
+    }
+    .btn-neon:hover { color: var(--dark-bg); text-shadow: none; }
+    .btn-neon:hover::before { transform: translateX(0); }
+
+    .btn-neon-pink {
+      border-color: var(--neon-pink);
+      color: var(--neon-pink);
+    }
+    .btn-neon-pink::before { background: var(--neon-pink); }
+    .btn-neon-pink:hover { color: var(--dark-bg); }
+
+    /* Stat counter bar */
+    .hero-stats {
+      display: flex;
+      gap: 3rem;
+      animation: heroReveal 1.2s 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+    }
+    .stat-item .stat-number {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--neon-cyan);
+      display: block;
+    }
+    .stat-item .stat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Hero image placeholder */
+    .hero-image-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border: 1.5px solid var(--dark-border);
+      background: var(--dark-card);
+      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+      overflow: hidden;
+      animation: heroReveal 1.2s 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+    }
+    .hero-image-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0,245,255,0.05) 0%, transparent 60%);
+    }
+    .hero-image-frame::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0,245,255,0.08), transparent);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0%   { left: -100%; }
+      100% { left: 150%; }
+    }
+    .image-placeholder-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    .image-placeholder-label i {
+      font-size: 3rem;
+      color: var(--dark-border);
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .image-placeholder-label span {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+    }
+
+    /* Corner decorations */
+    .corner-deco {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-color: var(--neon-cyan);
+      border-style: solid;
+    }
+    .corner-tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .corner-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+    .corner-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+    .corner-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+    /* ===== SECTION HEADERS ===== */
+    .section-header {
+      margin-bottom: 4rem;
+    }
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--neon-cyan);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      line-height: 1.1;
+    }
+    .section-title .accent { color: var(--neon-cyan); }
+    .section-divider {
+      width: 80px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      margin-top: 1.5rem;
+    }
+
+    /* ===== GAME CARDS ===== */
+    .game-card {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s;
+      cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    }
+    .game-card:hover {
+      transform: translateY(-8px) scale(1.01);
+      border-color: var(--neon-cyan);
+    }
+    .game-card:hover .card-img-overlay-effect { opacity: 1; }
+    .game-card:hover .card-glow { opacity: 1; }
+    .game-card:hover .game-tag { background: var(--neon-cyan); color: var(--dark-bg); }
+
+    .card-glow {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80%;
+      height: 2px;
+      background: var(--neon-cyan);
+      opacity: 0;
+      transition: opacity 0.3s;
+      box-shadow: 0 0 20px 4px var(--neon-cyan);
+    }
+
+    /* Game image area */
+    .game-img-area {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--dark-bg);
+      position: relative;
+      overflow: hidden;
+    }
+    .game-img-area img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+    .game-card:hover .game-img-area img { transform: scale(1.06); }
+
+    .card-img-overlay-effect {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 40%, rgba(11, 22, 40, 0.9) 100%);
+      opacity: 0.6;
+      transition: opacity 0.3s;
+    }
+
+    .game-img-placeholder {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #0a1520 0%, #0d1f33 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+    .game-img-placeholder i {
+      font-size: 2.5rem;
+      color: var(--dark-border);
+    }
+    .game-img-placeholder span {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+    }
+
+    .game-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+    }
+    .badge-neon {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 0;
+      background: transparent;
+    }
+    .badge-cyan  { border: 1px solid var(--neon-cyan); color: var(--neon-cyan); }
+    .badge-pink  { border: 1px solid var(--neon-pink); color: var(--neon-pink); }
+    .badge-green { border: 1px solid var(--neon-green); color: var(--neon-green); }
+    .badge-yellow{ border: 1px solid var(--neon-yellow); color: var(--neon-yellow); }
+    .badge-purple{ border: 1px solid var(--neon-purple); color: #b67eff; }
+
+    .game-card-body {
+      padding: 1.25rem 1.5rem 1.5rem;
+    }
+    .game-genre {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--neon-cyan);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .game-name {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--text-bright);
+      margin-bottom: 0.6rem;
+      line-height: 1.2;
+    }
+    .game-desc {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+    .game-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--dark-border);
+    }
+    .game-score {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--neon-green);
+    }
+    .score-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      display: block;
+    }
+    .game-year {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .game-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      padding: 3px 8px;
+      border: 1px solid var(--dark-border);
+      color: var(--text-muted);
+      display: inline-block;
+      margin: 2px;
+      transition: background 0.3s, color 0.3s;
+    }
+    .star-rating { color: var(--neon-yellow); font-size: 0.8rem; }
+
+    /* ===== FEATURED GAME (WIDE CARD) ===== */
+    .featured-game {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+      clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
+    }
+    .featured-game:hover { border-color: var(--neon-pink); }
+    .featured-game:hover .featured-glow { opacity: 1; }
+    .featured-glow {
+      position: absolute;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 60%; height: 2px;
+      background: var(--neon-pink);
+      opacity: 0;
+      transition: opacity 0.3s;
+      box-shadow: 0 0 30px 6px var(--neon-pink);
+    }
+    .featured-img-area {
+      width: 100%;
+      height: 100%;
+      min-height: 320px;
+      background: var(--dark-bg);
+      position: relative;
+      overflow: hidden;
+    }
+    .featured-img-area img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+    .featured-game:hover .featured-img-area img { transform: scale(1.04); }
+    .featured-img-placeholder {
+      width: 100%; height: 100%;
+      min-height: 320px;
+      background: linear-gradient(160deg, #080f1c 0%, #0e1e32 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 1rem;
+    }
+    .featured-img-placeholder i { font-size: 4rem; color: var(--dark-border); }
+    .featured-img-placeholder span { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); letter-spacing: 3px; }
+
+    .featured-content { padding: 2.5rem 2rem 2rem; }
+    .featured-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--neon-pink);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .featured-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      line-height: 1.1;
+      margin-bottom: 1.2rem;
+    }
+    .featured-text {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.75;
+      margin-bottom: 1.5rem;
+    }
+    .featured-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding: 1.25rem;
+      background: rgba(0, 245, 255, 0.03);
+      border: 1px solid var(--dark-border);
+    }
+    .spec-item .spec-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 3px;
+    }
+    .spec-item .spec-value {
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+
+    /* ===== GENRE SECTION ===== */
+    .genre-card {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .genre-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent-color, var(--neon-cyan));
+      transform: scaleX(0);
+      transition: transform 0.3s;
+    }
+    .genre-card:hover { transform: translateY(-6px); border-color: var(--accent-color, var(--neon-cyan)); }
+    .genre-card:hover::before { transform: scaleX(1); }
+    .genre-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .genre-name {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .genre-count {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+    }
+
+    /* ===== TIMELINE ===== */
+    .timeline-section { padding: 6rem 0; }
+    .timeline-wrapper { position: relative; padding-left: 2rem; }
+    .timeline-wrapper::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--neon-cyan), var(--neon-pink), var(--neon-purple));
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 3rem;
+      padding-left: 2rem;
+      opacity: 0;
+      transform: translateX(-30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .timeline-item.visible { opacity: 1; transform: translateX(0); }
+    .timeline-dot {
+      position: absolute;
+      left: -2.35rem;
+      top: 6px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--neon-cyan);
+      border: 3px solid var(--dark-bg);
+      box-shadow: 0 0 12px var(--neon-cyan);
+    }
+    .timeline-year {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      letter-spacing: 3px;
+      margin-bottom: 0.25rem;
+    }
+    .timeline-game {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 0.5rem;
+    }
+    .timeline-text {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 500px;
+    }
+
+    /* ===== COMPARISON TABLE ===== */
+    .compare-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .compare-table thead tr {
+      border-bottom: 2px solid var(--neon-cyan);
+    }
+    .compare-table th {
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--neon-cyan);
+      padding: 1rem 1.25rem;
+      background: var(--dark-card);
+      border-bottom: 1px solid var(--dark-border);
+    }
+    .compare-table td {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-bright);
+      padding: 1rem 1.25rem;
+      background: var(--dark-bg);
+      border-bottom: 1px solid rgba(26, 42, 68, 0.5);
+      transition: background 0.2s;
+    }
+    .compare-table tr:hover td { background: var(--dark-card); }
+    .compare-table td:first-child { font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 1px; }
+    .score-bar-cell { min-width: 140px; }
+    .score-bar-bg {
+      height: 6px;
+      background: var(--dark-border);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+      transition: width 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+      width: 0%;
+    }
+
+    /* ===== NEWSLETTER / CTA ===== */
+    .cta-section {
+      background: linear-gradient(135deg, rgba(0, 245, 255, 0.05) 0%, rgba(123, 0, 255, 0.05) 100%);
+      border-top: 1px solid var(--dark-border);
+      border-bottom: 1px solid var(--dark-border);
+      padding: 6rem 0;
+      text-align: center;
+    }
+    .cta-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 900;
+      letter-spacing: 3px;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+    }
+    .cta-subtitle {
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      max-width: 480px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+    }
+    .input-neon {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      color: var(--text-bright);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      padding: 0.85rem 1.5rem;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+    }
+    .input-neon:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 0 3px rgba(0, 245, 255, 0.1);
+    }
+    .input-neon::placeholder { color: var(--text-muted); }
+
+    /* ===== PLATFORM BADGES ===== */
+    .platform-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      padding: 0.5rem 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      transition: border-color 0.3s, color 0.3s;
+      margin: 4px;
+      cursor: pointer;
+    }
+    .platform-badge:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+    }
+
+    /* ===== NEWS CARDS ===== */
+    .news-card {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      padding: 0;
+      overflow: hidden;
+      position: relative;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .news-card:hover { border-color: var(--neon-cyan); transform: translateY(-4px); }
+    .news-img-area {
+      width: 100%;
+      aspect-ratio: 16 / 7;
+      background: var(--dark-bg);
+      position: relative;
+      overflow: hidden;
+    }
+    .news-img-placeholder {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #080f1c, #0d1e30);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 0.5rem;
+    }
+    .news-img-placeholder i { font-size: 2rem; color: var(--dark-border); }
+    .news-img-placeholder span { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); letter-spacing: 2px; }
+    .news-content { padding: 1.25rem 1.5rem; }
+    .news-category {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--neon-pink);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .news-title {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      line-height: 1.3;
+      margin-bottom: 0.75rem;
+    }
+    .news-text {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+    .news-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--dark-border);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    /* ===== SECTION PADDING ===== */
+    .section-pad { padding: 6rem 0; }
+    .section-pad-lg { padding: 8rem 0; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--dark-card);
+      border-top: 1px solid var(--dark-border);
+      padding: 4rem 0 2rem;
+    }
+    .footer-brand {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 3px;
+      margin-bottom: 1rem;
+    }
+    .footer-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 300px;
+    }
+    .footer-heading {
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--neon-cyan);
+      margin-bottom: 1.25rem;
+    }
+    .footer-link {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-bottom: 0.5rem;
+      transition: color 0.3s;
+    }
+    .footer-link:hover { color: var(--text-bright); }
+    .footer-bottom {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--dark-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-copy {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+    }
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px; height: 36px;
+      border: 1px solid var(--dark-border);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: border-color 0.3s, color 0.3s;
+      margin-left: 6px;
+    }
+    .social-link:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+
+    /* ===== SCROLL ANIMATIONS ===== */
+    .fade-in-up {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in-up.visible { opacity: 1; transform: translateY(0); }
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+    .delay-4 { transition-delay: 0.4s; }
+    .delay-5 { transition-delay: 0.5s; }
+
+    /* ===== PROGRESS BARS ===== */
+    .progress-game {
+      height: 8px;
+      background: var(--dark-border);
+      border-radius: 0;
+      margin-bottom: 1rem;
+      overflow: visible;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+      transition: width 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+      width: 0%;
+      position: relative;
+    }
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 50%;
+      transform: translateY(-50%);
+      width: 12px; height: 12px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--neon-cyan);
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+    .progress-name { font-weight: 600; font-size: 0.85rem; color: var(--text-bright); }
+    .progress-value { font-family: var(--font-mono); font-size: 0.75rem; color: var(--neon-cyan); }
+
+    /* ===== GLITCH EFFECT ===== */
+    .glitch {
+      position: relative;
+    }
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0; left: 0;
+      background: transparent;
+      clip: rect(0, 900px, 0, 0);
+    }
+    .glitch::before {
+      color: var(--neon-cyan);
+      animation: glitch1 3s infinite linear alternate-reverse;
+    }
+    .glitch::after {
+      color: var(--neon-pink);
+      animation: glitch2 3s infinite linear alternate-reverse;
+    }
+    @keyframes glitch1 {
+      0%    { clip: rect(36px, 9999px, 9px, 0); transform: skew(0.5deg); }
+      20%   { clip: rect(25px, 9999px, 99px, 0); transform: skew(0.1deg); }
+      40%   { clip: rect(50px, 9999px, 30px, 0); transform: skew(0.8deg); }
+      60%   { clip: rect(0, 9999px, 0, 0); transform: skew(0); }
+      80%   { clip: rect(67px, 9999px, 15px, 0); transform: skew(0.3deg); }
+      100%  { clip: rect(20px, 9999px, 60px, 0); transform: skew(0.6deg); }
+    }
+    @keyframes glitch2 {
+      0%    { clip: rect(65px, 9999px, 100px, 0); transform: skew(0.4deg) translateX(-3px); }
+      20%   { clip: rect(10px, 9999px, 50px, 0); transform: skew(0.2deg) translateX(3px); }
+      40%   { clip: rect(30px, 9999px, 70px, 0); transform: skew(0.9deg) translateX(-2px); }
+      60%   { clip: rect(0, 9999px, 0, 0); transform: skew(0) translateX(0); }
+      80%   { clip: rect(80px, 9999px, 20px, 0); transform: skew(0.6deg) translateX(2px); }
+      100%  { clip: rect(45px, 9999px, 80px, 0); transform: skew(0.1deg) translateX(-1px); }
+    }
+
+    /* ===== PULSE ANIMATION ===== */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .pulse-dot {
+      width: 8px; height: 8px;
+      background: var(--neon-green);
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 2s ease infinite;
+      margin-right: 6px;
+      box-shadow: 0 0 6px var(--neon-green);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .hero-stats { flex-direction: column; gap: 1.5rem; }
+      .featured-content { padding: 2rem 1.5rem; }
+      .featured-img-area, .featured-img-placeholder { min-height: 220px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Scanlines overlay -->
+  <div class="scanlines"></div>
+
+  <!-- ================================================================
+       NAVBAR
+       ================================================================ -->
+  <nav class="navbar-gamezone">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center w-100 flex-wrap gap-3">
+        <a href="#" class="navbar-brand-text">GAME<span style="color: var(--neon-pink);">ZONE</span></a>
+
+        <div class="d-flex gap-1 flex-wrap">
+          <a href="#juegos"    class="nav-link-custom">Juegos</a>
+          <a href="#generos"   class="nav-link-custom">Géneros</a>
+          <a href="#destacado" class="nav-link-custom">Destacado</a>
+          <a href="#historia"  class="nav-link-custom">Historia</a>
+          <a href="#noticias"  class="nav-link-custom">Noticias</a>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <span class="pulse-dot"></span>
+          <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); letter-spacing: 2px;">EN VIVO</span>
+          <a href="#newsletter" class="btn-neon ms-2" style="padding: 0.5rem 1.25rem; font-size: 0.65rem; opacity: 1; animation: none;">SUSCRIBIRSE</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- ================================================================
+       HERO SECTION
+       ================================================================ -->
+  <section class="hero-section">
+    <div class="hero-grid"></div>
+
+    <!-- Floating particles -->
+    <div id="particlesContainer"></div>
+
+    <div class="container position-relative" style="z-index: 10;">
+      <div class="row align-items-center g-5">
+        <!-- Left: Text -->
+        <div class="col-lg-6">
+          <p class="hero-subtitle mb-3">// BIENVENIDO AL UNIVERSO GAMER</p>
+          <h1 class="hero-title mb-4">
+            <span class="line-cyan d-block">DOMINA</span>
+            <span class="line-pink d-block">EL JUEGO</span>
+          </h1>
+          <p class="hero-desc mb-4">
+            Explora, descubre y analiza los mejores videojuegos de todos los tiempos.
+            Desde RPGs épicos hasta shooters frenéticos, aquí encontrarás todo lo que necesitas saber.
+          </p>
+
+          <div class="d-flex flex-wrap gap-3 mb-5">
+            <a href="#juegos" class="btn-neon" style="opacity: 1; animation: none;">
+              <i class="bi bi-controller me-2"></i>EXPLORAR
+            </a>
+            <a href="#destacado" class="btn-neon btn-neon-pink" style="opacity: 1; animation: none;">
+              <i class="bi bi-star-fill me-2"></i>TOP RATED
+            </a>
+          </div>
+
+          <div class="hero-stats" style="opacity: 1; animation: none;">
+            <div class="stat-item">
+              <span class="stat-number" data-target="500">0</span>
+              <span class="stat-label">Juegos</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" data-target="12">0</span>
+              <span class="stat-label">Géneros</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" data-target="50">0</span>
+              <span class="stat-label">Años de historia</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Image frame -->
+        <div class="col-lg-6">
+          <div class="hero-image-frame" style="opacity: 1; animation: none;">
+            <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&q=80" alt="Videojuego destacado" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            <div class="corner-deco corner-tl"></div>
+            <div class="corner-deco corner-tr"></div>
+            <div class="corner-deco corner-bl"></div>
+            <div class="corner-deco corner-br"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================================================================
+       GÉNEROS
+       ================================================================ -->
+  <section id="generos" class="section-pad">
+    <div class="container">
+      <div class="section-header text-center fade-in-up">
+        <span class="section-tag">// EXPLORAR POR</span>
+        <h2 class="section-title">GÉNEROS <span class="accent">GAMING</span></h2>
+        <div class="section-divider mx-auto"></div>
+      </div>
+
+      <div class="row g-3">
+        <!-- RPG -->
+        <div class="col-6 col-md-4 col-lg-2 fade-in-up delay-1">
+          <div class="genre-card" style="--accent-color: var(--neon-cyan);">
+            <i class="bi bi-shield-fill-exclamation genre-icon" style="color: var(--neon-cyan);"></i>
+            <div class="genre-name">RPG</div>
+            <div class="genre-count">142 TÍTULOS</div>
+          </div>
+        </div>
+        <!-- FPS -->
+        <div class="col-6 col-md-4 col-lg-2 fade-in-up delay-2">
+          <div class="genre-card" style="--accent-color: var(--neon-pink);">
+            <i class="bi bi-crosshair genre-icon" style="color: var(--neon-pink);"></i>
+            <div class="genre-name">FPS</div>
+            <div class="genre-count">98 TÍTULOS</div>
+          </div>
+        </div>
+        <!-- Aventura -->
+        <div class="col-6 col-md-4 col-lg-2 fade-in-up delay-3">
+          <div class="genre-card" style="--accent-color: var(--neon-green);">
+            <i class="bi bi-compass genre-icon" style="color: var(--neon-green);"></i>
+            <div class="genre-name">AVENTURA</div>
+            <div class="genre-count">76 TÍTULOS</div>
+          </div>
+        </div>
+        <!-- Estrategia -->
+        <div class="col-6 col-md-4 col-lg-2 fade-in-up delay-4">
+          <div class="genre-card" style="--accent-color: var(--neon-yellow);">
+            <i class="bi bi-diagram-3-fill genre-icon" style="color: var(--neon-yellow);"></i>
+            <div class="genre-name">ESTRATEGIA</div>
+            <div class="genre-count">63 TÍTULOS</div>
+          </div>
+        </div>
+        <!-- Battle Royale -->
+        <div class="col-6 col-md-4 col-lg-2 fade-in-up delay-5">
+          <div class="genre-card" style="--accent-color: #ff6b35;">
+            <i class="bi bi-trophy-fill genre-icon" style="color: #ff6b35;"></i>
+            <div class="genre-name">BATTLE ROY.</div>
+            <div class="genre-count">41 TÍTULOS</div>
+          </div>
+        </div>
+        <!-- Sandbox -->
+        <div class="col-6 col-md-4 col-lg-2 fade-in-up delay-1">
+          <div class="genre-card" style="--accent-color: #b67eff;">
+            <i class="bi bi-bricks genre-icon" style="color: #b67eff;"></i>
+            <div class="genre-name">SANDBOX</div>
+            <div class="genre-count">55 TÍTULOS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================================================================
+       JUEGOS GRID
+       ================================================================ -->
+  <section id="juegos" class="section-pad" style="background: rgba(0,0,0,0.2);">
+    <div class="container">
+      <div class="row align-items-end mb-5 fade-in-up">
+        <div class="col">
+          <span class="section-tag">// CATÁLOGO PRINCIPAL</span>
+          <h2 class="section-title">JUEGOS <span class="accent">ESENCIALES</span></h2>
+          <div class="section-divider"></div>
+        </div>
+        <div class="col-auto">
+          <div class="d-flex flex-wrap gap-2">
+            <button class="platform-badge"><i class="bi bi-pc-display me-1"></i>PC</button>
+            <button class="platform-badge"><i class="bi bi-playstation me-1"></i>PS5</button>
+            <button class="platform-badge"><i class="bi bi-xbox me-1"></i>Xbox</button>
+            <button class="platform-badge"><i class="bi bi-nintendo-switch me-1"></i>Switch</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+
+        <!-- CARD 1: The Witcher 3 -->
+        <div class="col-md-6 col-lg-4 fade-in-up delay-1">
+          <div class="game-card">
+            <div class="game-img-area">
+              <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&q=80" alt="The Witcher 3" style="width:100%;height:100%;object-fit:cover;display:block;" />
+              <div class="card-img-overlay-effect"></div>
+            </div>
+            <div class="game-badge">
+              <span class="badge-neon badge-yellow">LEGENDARIO</span>
+            </div>
+            <div class="card-glow"></div>
+            <div class="game-card-body">
+              <div class="game-genre">RPG DE MUNDO ABIERTO</div>
+              <div class="game-name">THE WITCHER 3: WILD HUNT</div>
+              <p class="game-desc">
+                Encarna a Geralt de Rivia en un universo de fantasía oscura. Más de 200 horas de contenido,
+                decisiones que importan y un mundo vivo incomparable.
+              </p>
+              <div class="mb-2">
+                <span class="game-tag">Open World</span>
+                <span class="game-tag">RPG</span>
+                <span class="game-tag">Story-Rich</span>
+              </div>
+              <div class="game-meta">
+                <div>
+                  <span class="score-label">Puntuación</span>
+                  <span class="game-score">98</span>
+                </div>
+                <div class="text-end">
+                  <div class="star-rating mb-1">★★★★★</div>
+                  <span class="game-year">2015 · CD Projekt Red</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 2: Elden Ring -->
+        <div class="col-md-6 col-lg-4 fade-in-up delay-2">
+          <div class="game-card">
+            <div class="game-img-area">
+              <img src="https://images.unsplash.com/photo-1605902711622-cfb43c4437d1?w=800&q=80" alt="Elden Ring" style="width:100%;height:100%;object-fit:cover;display:block;" />
+              <div class="card-img-overlay-effect"></div>
+            </div>
+            <div class="game-badge">
+              <span class="badge-neon badge-cyan">GOTY 2022</span>
+            </div>
+            <div class="card-glow" style="background: var(--neon-yellow); box-shadow: 0 0 20px 4px var(--neon-yellow);"></div>
+            <div class="game-card-body">
+              <div class="game-genre" style="color: var(--neon-yellow);">SOULSLIKE / ACCIÓN</div>
+              <div class="game-name">ELDEN RING</div>
+              <p class="game-desc">
+                De FromSoftware y George R. R. Martin. Explora las Tierras Intermedias en uno
+                de los RPGs de acción más ambiciosos de la historia.
+              </p>
+              <div class="mb-2">
+                <span class="game-tag">Soulslike</span>
+                <span class="game-tag">Difícil</span>
+                <span class="game-tag">Open World</span>
+              </div>
+              <div class="game-meta">
+                <div>
+                  <span class="score-label">Puntuación</span>
+                  <span class="game-score" style="color: var(--neon-yellow);">96</span>
+                </div>
+                <div class="text-end">
+                  <div class="star-rating mb-1">★★★★★</div>
+                  <span class="game-year">2022 · FromSoftware</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 3: Red Dead Redemption 2 -->
+        <div class="col-md-6 col-lg-4 fade-in-up delay-3">
+          <div class="game-card">
+            <div class="game-img-area">
+              <img src="https://images.unsplash.com/photo-1533134486753-c833f0ed4866?w=800&q=80" alt="Red Dead Redemption 2" style="width:100%;height:100%;object-fit:cover;display:block;" />
+              <div class="card-img-overlay-effect"></div>
+            </div>
+            <div class="game-badge">
+              <span class="badge-neon badge-pink">ÉPICO</span>
+            </div>
+            <div class="card-glow" style="background: var(--neon-pink); box-shadow: 0 0 20px 4px var(--neon-pink);"></div>
+            <div class="game-card-body">
+              <div class="game-genre" style="color: var(--neon-pink);">ACCIÓN / AVENTURA</div>
+              <div class="game-name">RED DEAD REDEMPTION 2</div>
+              <p class="game-desc">
+                Una historia épica de honor y lealtad en el ocaso del salvaje oeste americano.
+                Narrativa sin igual con un nivel de detalle abrumador.
+              </p>
+              <div class="mb-2">
+                <span class="game-tag">Western</span>
+                <span class="game-tag">Open World</span>
+                <span class="game-tag">Narrativa</span>
+              </div>
+              <div class="game-meta">
+                <div>
+                  <span class="score-label">Puntuación</span>
+                  <span class="game-score" style="color: var(--neon-pink);">97</span>
+                </div>
+                <div class="text-end">
+                  <div class="star-rating mb-1">★★★★★</div>
+                  <span class="game-year">2018 · Rockstar Games</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 4: God of War -->
+        <div class="col-md-6 col-lg-4 fade-in-up delay-1">
+          <div class="game-card">
+            <div class="game-img-area">
+              <img src="https://images.unsplash.com/photo-1561736778-92e52a7769ef?w=800&q=80" alt="God of War" style="width:100%;height:100%;object-fit:cover;display:block;" />
+              <div class="card-img-overlay-effect"></div>
+            </div>
+            <div class="game-badge">
+              <span class="badge-neon badge-green">GOTY 2018</span>
+            </div>
+            <div class="card-glow" style="background: var(--neon-green); box-shadow: 0 0 20px 4px var(--neon-green);"></div>
+            <div class="game-card-body">
+              <div class="game-genre" style="color: var(--neon-green);">ACCIÓN / MITOLOGÍA</div>
+              <div class="game-name">GOD OF WAR (2018)</div>
+              <p class="game-desc">
+                Kratos y su hijo Atreus en una travesía por la mitología nórdica.
+                Una obra maestra del storytelling en videojuegos modernos.
+              </p>
+              <div class="mb-2">
+                <span class="game-tag">Exclusivo PS</span>
+                <span class="game-tag">Mitología</span>
+                <span class="game-tag">Combate</span>
+              </div>
+              <div class="game-meta">
+                <div>
+                  <span class="score-label">Puntuación</span>
+                  <span class="game-score" style="color: var(--neon-green);">94</span>
+                </div>
+                <div class="text-end">
+                  <div class="star-rating mb-1">★★★★★</div>
+                  <span class="game-year">2018 · Santa Monica Studio</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 5: Minecraft -->
+        <div class="col-md-6 col-lg-4 fade-in-up delay-2">
+          <div class="game-card">
+            <div class="game-img-area">
+              <img src="https://images.unsplash.com/photo-1587573089734-09cb69c0f2b4?w=800&q=80" alt="Minecraft" style="width:100%;height:100%;object-fit:cover;display:block;" />
+              <div class="card-img-overlay-effect"></div>
+            </div>
+            <div class="game-badge">
+              <span class="badge-neon badge-purple">FENÓMENO</span>
+            </div>
+            <div class="card-glow" style="background: #b67eff; box-shadow: 0 0 20px 4px #b67eff;"></div>
+            <div class="game-card-body">
+              <div class="game-genre" style="color: #b67eff;">SANDBOX / SURVIVAL</div>
+              <div class="game-name">MINECRAFT</div>
+              <p class="game-desc">
+                El juego más vendido de la historia. Construye, explora y sobrevive en
+                un mundo infinito de bloques. Sin límites para la creatividad.
+              </p>
+              <div class="mb-2">
+                <span class="game-tag">Sandbox</span>
+                <span class="game-tag">Survival</span>
+                <span class="game-tag">Multijugador</span>
+              </div>
+              <div class="game-meta">
+                <div>
+                  <span class="score-label">Ventas globales</span>
+                  <span class="game-score" style="color: #b67eff;">238M</span>
+                </div>
+                <div class="text-end">
+                  <div class="star-rating mb-1">★★★★★</div>
+                  <span class="game-year">2011 · Mojang Studios</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 6: The Last of Us Part II -->
+        <div class="col-md-6 col-lg-4 fade-in-up delay-3">
+          <div class="game-card">
+            <div class="game-img-area">
+              <img src="https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=800&q=80" alt="The Last of Us Part II" style="width:100%;height:100%;object-fit:cover;display:block;" />
+              <div class="card-img-overlay-effect"></div>
+            </div>
+            <div class="game-badge">
+              <span class="badge-neon badge-cyan">GOTY 2020</span>
+            </div>
+            <div class="card-glow"></div>
+            <div class="game-card-body">
+              <div class="game-genre">SURVIVAL / ACCIÓN</div>
+              <div class="game-name">THE LAST OF US PART II</div>
+              <p class="game-desc">
+                Una historia brutal y emotiva sobre venganza y ciclos de violencia.
+                Gráficos generacionales y actuaciones que marcan la diferencia.
+              </p>
+              <div class="mb-2">
+                <span class="game-tag">Post-Apocalíptico</span>
+                <span class="game-tag">Exclusivo PS</span>
+                <span class="game-tag">Cinematic</span>
+              </div>
+              <div class="game-meta">
+                <div>
+                  <span class="score-label">Puntuación</span>
+                  <span class="game-score">93</span>
+                </div>
+                <div class="text-end">
+                  <div class="star-rating mb-1">★★★★☆</div>
+                  <span class="game-year">2020 · Naughty Dog</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /row -->
+    </div>
+  </section>
+
+
+  <!-- ================================================================
+       JUEGO DESTACADO (WIDE)
+       ================================================================ -->
+  <section id="destacado" class="section-pad">
+    <div class="container">
+      <div class="section-header fade-in-up">
+        <span class="section-tag">// JUEGO DEL MES</span>
+        <h2 class="section-title">JUEGO <span class="accent">DESTACADO</span></h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <div class="featured-game fade-in-up">
+        <div class="featured-glow"></div>
+        <div class="row g-0">
+          <!-- Featured Image -->
+          <div class="col-lg-6">
+            <div class="featured-img-area">
+              <img src="https://images.unsplash.com/photo-1487017159836-4e23ece2e4cf?w=1200&q=80" alt="Cyberpunk 2077" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            </div>
+          </div>
+          <!-- Featured Content -->
+          <div class="col-lg-6">
+            <div class="featured-content">
+              <span class="featured-tag">★ JUEGO DESTACADO DE ABRIL 2026</span>
+              <h3 class="featured-title">
+                CYBERPUNK<br />
+                <span style="color: var(--neon-pink);">2077</span>
+              </h3>
+              <p class="featured-text">
+                Night City, el año 2077. Una megalópolis del futuro donde el poder, el glamour
+                y el cuerpo modificado colisionan. Encarna a V, un mercenario que busca un implante
+                único que es la clave para la inmortalidad. Una historia de vida, muerte e identidad
+                en uno de los RPGs más ambiciosos jamás creados.
+              </p>
+              <p class="featured-text">
+                Con la llegada de la actualización 2.1 y la expansión Phantom Liberty, CD Projekt Red
+                convirtió este título en una experiencia definitiva que no puedes dejar pasar.
+              </p>
+
+              <div class="featured-specs mb-4">
+                <div class="spec-item">
+                  <span class="spec-label">Desarrollador</span>
+                  <span class="spec-value">CD Projekt Red</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-label">Género</span>
+                  <span class="spec-value">RPG / Acción</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-label">Lanzamiento</span>
+                  <span class="spec-value">2020 (Actualizado 2023)</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-label">Metacritic</span>
+                  <span class="spec-value" style="color: var(--neon-green);">86 / 100</span>
+                </div>
+              </div>
+
+              <div class="d-flex flex-wrap gap-3">
+                <a href="#" class="btn-neon btn-neon-pink" style="opacity:1;animation:none;">
+                  <i class="bi bi-play-fill me-1"></i>VER RESEÑA
+                </a>
+                <a href="#" class="btn-neon" style="opacity:1;animation:none;">
+                  <i class="bi bi-steam me-1"></i>VER EN STEAM
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================================================================
+       RATINGS / RANKINGS
+       ================================================================ -->
+  <section class="section-pad" style="background: rgba(0,0,0,0.25);">
+    <div class="container">
+      <div class="row align-items-start g-5">
+
+        <!-- Top Rankings bars -->
+        <div class="col-lg-5 fade-in-up">
+          <span class="section-tag">// TOP 8</span>
+          <h2 class="section-title mb-4">MEJOR <span class="accent">VALORADOS</span></h2>
+          <div class="section-divider mb-4"></div>
+
+          <div id="rankingsContainer">
+            <div class="progress-label">
+              <span class="progress-name">The Witcher 3</span>
+              <span class="progress-value">98%</span>
+            </div>
+            <div class="progress-game"><div class="progress-fill" data-width="98"></div></div>
+
+            <div class="progress-label">
+              <span class="progress-name">Red Dead Redemption 2</span>
+              <span class="progress-value">97%</span>
+            </div>
+            <div class="progress-game"><div class="progress-fill" data-width="97" style="background: linear-gradient(90deg, var(--neon-pink), #ff6b35);"></div></div>
+
+            <div class="progress-label">
+              <span class="progress-name">Elden Ring</span>
+              <span class="progress-value">96%</span>
+            </div>
+            <div class="progress-game"><div class="progress-fill" data-width="96" style="background: linear-gradient(90deg, var(--neon-yellow), var(--neon-green));"></div></div>
+
+            <div class="progress-label">
+              <span class="progress-name">God of War (2018)</span>
+              <span class="progress-value">94%</span>
+            </div>
+            <div class="progress-game"><div class="progress-fill" data-width="94" style="background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));"></div></div>
+
+            <div class="progress-label">
+              <span class="progress-name">The Last of Us Part II</span>
+              <span class="progress-value">93%</span>
+            </div>
+            <div class="progress-game"><div class="progress-fill" data-width="93" style="background: linear-gradient(90deg, var(--neon-cyan), #7b2fff);"></div></div>
+
+            <div class="progress-label">
+              <span class="progress-name">Zelda: Breath of the Wild</span>
+              <span class="progress-value">97%</span>
+            </div>
+            <div class="progress-game"><div class="progress-fill" data-width="97" style="background: linear-gradient(90deg, #7b2fff, var(--neon-pink));"></div></div>
+
+            <div class="progress-label">
+              <span class="progress-name">Hades</span>
+              <span class="progress-value">93%</span>
+            </div>
+            <div class="progress-game"><div class="progress-fill" data-width="93" style="background: linear-gradient(90deg, var(--neon-pink), var(--neon-yellow));"></div></div>
+
+            <div class="progress-label">
+              <span class="progress-name">Hollow Knight</span>
+              <span class="progress-value">91%</span>
+            </div>
+            <div class="progress-game"><div class="progress-fill" data-width="91" style="background: linear-gradient(90deg, var(--neon-yellow), var(--neon-cyan));"></div></div>
+          </div>
+        </div>
+
+        <!-- Comparison table -->
+        <div class="col-lg-7 fade-in-up delay-2">
+          <span class="section-tag">// ANÁLISIS TÉCNICO</span>
+          <h2 class="section-title mb-4">COMPARATIVA <span class="accent">DETALLADA</span></h2>
+          <div class="section-divider mb-4"></div>
+
+          <div style="overflow-x: auto;">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Juego</th>
+                  <th>Género</th>
+                  <th>Año</th>
+                  <th class="score-bar-cell">Score</th>
+                  <th>Plataforma</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>The Witcher 3</td>
+                  <td><span style="color:var(--neon-cyan);font-family:var(--font-mono);font-size:0.75rem;">RPG</span></td>
+                  <td><span style="font-family:var(--font-mono);">2015</span></td>
+                  <td class="score-bar-cell">
+                    <span style="font-family:var(--font-display);font-size:0.85rem;color:var(--neon-green);">98</span>
+                    <div class="score-bar-bg"><div class="score-bar-fill" data-width="98"></div></div>
+                  </td>
+                  <td><span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">PC / PS / Xbox</span></td>
+                </tr>
+                <tr>
+                  <td>Elden Ring</td>
+                  <td><span style="color:var(--neon-yellow);font-family:var(--font-mono);font-size:0.75rem;">SOULSLIKE</span></td>
+                  <td><span style="font-family:var(--font-mono);">2022</span></td>
+                  <td class="score-bar-cell">
+                    <span style="font-family:var(--font-display);font-size:0.85rem;color:var(--neon-yellow);">96</span>
+                    <div class="score-bar-bg"><div class="score-bar-fill" data-width="96" style="background: linear-gradient(90deg, var(--neon-yellow), var(--neon-green));"></div></div>
+                  </td>
+                  <td><span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">PC / PS / Xbox</span></td>
+                </tr>
+                <tr>
+                  <td>Red Dead Redemption 2</td>
+                  <td><span style="color:var(--neon-pink);font-family:var(--font-mono);font-size:0.75rem;">ACCIÓN</span></td>
+                  <td><span style="font-family:var(--font-mono);">2018</span></td>
+                  <td class="score-bar-cell">
+                    <span style="font-family:var(--font-display);font-size:0.85rem;color:var(--neon-pink);">97</span>
+                    <div class="score-bar-bg"><div class="score-bar-fill" data-width="97" style="background: linear-gradient(90deg, var(--neon-pink), #ff6b35);"></div></div>
+                  </td>
+                  <td><span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">PC / PS / Xbox</span></td>
+                </tr>
+                <tr>
+                  <td>God of War (2018)</td>
+                  <td><span style="color:var(--neon-green);font-family:var(--font-mono);font-size:0.75rem;">ACCIÓN</span></td>
+                  <td><span style="font-family:var(--font-mono);">2018</span></td>
+                  <td class="score-bar-cell">
+                    <span style="font-family:var(--font-display);font-size:0.85rem;color:var(--neon-green);">94</span>
+                    <div class="score-bar-bg"><div class="score-bar-fill" data-width="94" style="background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));"></div></div>
+                  </td>
+                  <td><span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">PS / PC</span></td>
+                </tr>
+                <tr>
+                  <td>Minecraft</td>
+                  <td><span style="color:#b67eff;font-family:var(--font-mono);font-size:0.75rem;">SANDBOX</span></td>
+                  <td><span style="font-family:var(--font-mono);">2011</span></td>
+                  <td class="score-bar-cell">
+                    <span style="font-family:var(--font-display);font-size:0.85rem;color:#b67eff;">93</span>
+                    <div class="score-bar-bg"><div class="score-bar-fill" data-width="93" style="background: linear-gradient(90deg, #b67eff, var(--neon-cyan));"></div></div>
+                  </td>
+                  <td><span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">Todas</span></td>
+                </tr>
+                <tr>
+                  <td>Zelda: Breath of the Wild</td>
+                  <td><span style="color:var(--neon-cyan);font-family:var(--font-mono);font-size:0.75rem;">AVENTURA</span></td>
+                  <td><span style="font-family:var(--font-mono);">2017</span></td>
+                  <td class="score-bar-cell">
+                    <span style="font-family:var(--font-display);font-size:0.85rem;color:var(--neon-cyan);">97</span>
+                    <div class="score-bar-bg"><div class="score-bar-fill" data-width="97"></div></div>
+                  </td>
+                  <td><span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">Nintendo Switch</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================================================================
+       HISTORIA / TIMELINE
+       ================================================================ -->
+  <section id="historia" class="timeline-section">
+    <div class="container">
+      <div class="row g-5 align-items-start">
+        <!-- Timeline Image -->
+        <div class="col-lg-4 fade-in-up">
+          <div style="position:relative;">
+            <div class="hero-image-frame" style="aspect-ratio: 3/4; opacity:1;animation:none;">
+              <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&q=80" alt="Historia del gaming" style="width:100%;height:100%;object-fit:cover;display:block;" />
+              <div class="corner-deco corner-tl"></div>
+              <div class="corner-deco corner-tr"></div>
+              <div class="corner-deco corner-bl"></div>
+              <div class="corner-deco corner-br"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline content -->
+        <div class="col-lg-8">
+          <div class="section-header fade-in-up">
+            <span class="section-tag">// CRONOLOGÍA</span>
+            <h2 class="section-title">HITOS DE LA <span class="accent">HISTORIA</span></h2>
+            <div class="section-divider"></div>
+          </div>
+
+          <div class="timeline-wrapper mt-5">
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-year">1972</div>
+              <div class="timeline-game">PONG — ATARI</div>
+              <p class="timeline-text">El primer videojuego comercialmente exitoso. Dos líneas y un punto dieron origen a una industria multimillonaria. Nació el gaming.</p>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background: var(--neon-pink); box-shadow: 0 0 12px var(--neon-pink);"></div>
+              <div class="timeline-year" style="color: var(--neon-pink);">1985</div>
+              <div class="timeline-game">SUPER MARIO BROS — NINTENDO</div>
+              <p class="timeline-text">Shigeru Miyamoto creó el plataformero que definiría una era. Más de 58 millones de copias vendidas en NES. Icono cultural inmortal.</p>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background: #7b2fff; box-shadow: 0 0 12px #7b2fff;"></div>
+              <div class="timeline-year" style="color: #b67eff;">1993</div>
+              <div class="timeline-game">DOOM — ID SOFTWARE</div>
+              <p class="timeline-text">Inventó el género FPS tal como lo conocemos. Fue tan controversial que el Congreso de EE.UU. lo usó como ejemplo de violencia en videojuegos.</p>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background: var(--neon-yellow); box-shadow: 0 0 12px var(--neon-yellow);"></div>
+              <div class="timeline-year" style="color: var(--neon-yellow);">1998</div>
+              <div class="timeline-game">THE LEGEND OF ZELDA: OCARINA OF TIME</div>
+              <p class="timeline-text">Considerado el videojuego perfecto por muchos críticos. Introdujo la mecánica Z-targeting que revolucionó el combate 3D para siempre.</p>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background: var(--neon-green); box-shadow: 0 0 12px var(--neon-green);"></div>
+              <div class="timeline-year" style="color: var(--neon-green);">2007</div>
+              <div class="timeline-game">BIOSHOCK + HALO 3 + MASS EFFECT</div>
+              <p class="timeline-text">El año de oro de los videojuegos. Tres obras maestras que redefinieron narrativa, multijugador y RPGs de ciencia ficción en la misma temporada.</p>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background: var(--neon-pink); box-shadow: 0 0 12px var(--neon-pink);"></div>
+              <div class="timeline-year" style="color: var(--neon-pink);">2017</div>
+              <div class="timeline-game">ZELDA: BREATH OF THE WILD + HORIZON</div>
+              <p class="timeline-text">Dos visiones opuestas del open-world que llegaron el mismo día. Nintendo reimaginó Zelda desde cero. Guerrilla Games sorprendió al mundo con Horizon.</p>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background: var(--neon-cyan); box-shadow: 0 0 12px var(--neon-cyan);"></div>
+              <div class="timeline-year">2022 — PRESENTE</div>
+              <div class="timeline-game">LA ERA DEL RENACIMIENTO</div>
+              <p class="timeline-text">Elden Ring, God of War Ragnarök, The Last of Us HBO. Los videojuegos se consolidan como el medio de entretenimiento más grande del mundo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================================================================
+       NOTICIAS
+       ================================================================ -->
+  <section id="noticias" class="section-pad" style="background: rgba(0,0,0,0.2);">
+    <div class="container">
+      <div class="section-header fade-in-up">
+        <span class="section-tag">// ÚLTIMAS NOVEDADES</span>
+        <h2 class="section-title">NOTICIAS <span class="accent">GAMING</span></h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Noticia 1 -->
+        <div class="col-md-6 col-lg-4 fade-in-up delay-1">
+          <div class="news-card">
+            <div class="news-img-area">
+              <img src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=800&q=80" alt="GTA VI ciudad nocturna" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            </div>
+            <div class="news-content">
+              <div class="news-category">LANZAMIENTOS</div>
+              <div class="news-title">GTA VI: Todo lo que sabemos del lanzamiento de 2025</div>
+              <p class="news-text">Rockstar Games confirmó la fecha de lanzamiento. Aquí te contamos todos los detalles filtrados, mecánicas nuevas y qué esperar del título más esperado de la historia.</p>
+              <div class="news-meta">
+                <span>ABRIL 2026</span>
+                <span>5 MIN LECTURA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Noticia 2 -->
+        <div class="col-md-6 col-lg-4 fade-in-up delay-2">
+          <div class="news-card">
+            <div class="news-img-area">
+              <img src="https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=800&q=80" alt="PlayStation 6 hardware" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            </div>
+            <div class="news-content">
+              <div class="news-category" style="color: var(--neon-green);">HARDWARE</div>
+              <div class="news-title">PlayStation 6: Especificaciones técnicas reveladas oficialmente</div>
+              <p class="news-text">Sony anunció oficialmente las especificaciones de la PS6. Ray tracing nativo a 8K, SSD de quinta generación y soporte para juegos de realidad mixta.</p>
+              <div class="news-meta">
+                <span>MARZO 2026</span>
+                <span>4 MIN LECTURA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Noticia 3 -->
+        <div class="col-md-6 col-lg-4 fade-in-up delay-3">
+          <div class="news-card">
+            <div class="news-img-area">
+              <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800&q=80" alt="Gaming industria" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            </div>
+            <div class="news-content">
+              <div class="news-category" style="color: var(--neon-yellow);">INDUSTRY</div>
+              <div class="news-title">El Gaming supera a Hollywood: ingresos récord en 2025</div>
+              <p class="news-text">La industria de los videojuegos generó más de 230 mil millones de dólares en 2025, superando por primera vez combinadas al cine y la música a nivel global.</p>
+              <div class="news-meta">
+                <span>FEBRERO 2026</span>
+                <span>3 MIN LECTURA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Noticia 4 (Extra) -->
+        <div class="col-md-6 col-lg-4 fade-in-up delay-1">
+          <div class="news-card">
+            <div class="news-img-area">
+              <img src="https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=800&q=80" alt="Juegos indie 2026" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            </div>
+            <div class="news-content">
+              <div class="news-category" style="color: #b67eff;">INDIE</div>
+              <div class="news-title">Los 10 mejores juegos indie de 2026 que debes jugar ya</div>
+              <p class="news-text">Los estudios independientes siguen sorprendiendo. Desde roguelikes innovadores hasta aventuras narrativas únicas, seleccionamos lo mejor del año en curso.</p>
+              <div class="news-meta">
+                <span>ABRIL 2026</span>
+                <span>6 MIN LECTURA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Noticia 5 -->
+        <div class="col-md-6 col-lg-4 fade-in-up delay-2">
+          <div class="news-card">
+            <div class="news-img-area">
+              <img src="https://images.unsplash.com/photo-1542751110-97427bbecfd7?w=800&q=80" alt="Esports League of Legends" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            </div>
+            <div class="news-content">
+              <div class="news-category" style="color: var(--neon-pink);">ESPORTS</div>
+              <div class="news-title">League of Legends Worlds 2026: El hype no tiene límites</div>
+              <p class="news-text">El torneo más grande de esports regresa con más equipos, más premios y un formato renovado. La región de Corea ya prepara a sus titanes para dominar.</p>
+              <div class="news-meta">
+                <span>ABRIL 2026</span>
+                <span>4 MIN LECTURA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Noticia 6 -->
+        <div class="col-md-6 col-lg-4 fade-in-up delay-3">
+          <div class="news-card">
+            <div class="news-img-area">
+              <img src="https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=800&q=80" alt="IA en videojuegos" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            </div>
+            <div class="news-content">
+              <div class="news-category">TECH</div>
+              <div class="news-title">IA en videojuegos: NPCs que aprenden y evolucionan contigo</div>
+              <p class="news-text">La inteligencia artificial está revolucionando cómo se diseñan los personajes no jugables. Ya no siguen scripts: aprenden de tus decisiones y reaccionan en tiempo real.</p>
+              <div class="news-meta">
+                <span>MARZO 2026</span>
+                <span>7 MIN LECTURA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================================================================
+       NEWSLETTER / CTA
+       ================================================================ -->
+  <section id="newsletter" class="cta-section">
+    <div class="container fade-in-up">
+      <span class="section-tag">// NO TE PIERDAS NADA</span>
+      <h2 class="cta-title">
+        MANTENTE <span style="color: var(--neon-cyan);">CONECTADO</span><br />
+        AL <span style="color: var(--neon-pink);">GAMING</span>
+      </h2>
+      <p class="cta-subtitle">
+        Recibe las últimas reseñas, novedades y análisis directamente en tu correo.
+        Sin spam, solo el mejor contenido gamer de la semana.
+      </p>
+
+      <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
+        <input
+          type="email"
+          class="input-neon"
+          placeholder="tu@correo.com"
+          style="min-width: 280px;"
+        />
+        <button class="btn-neon" style="opacity:1;animation:none;">
+          <i class="bi bi-send-fill me-2"></i>SUSCRIBIRME
+        </button>
+      </div>
+
+      <p style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px;">
+        <i class="bi bi-shield-check me-1" style="color:var(--neon-green);"></i>
+        SIN SPAM · CANCELA CUANDO QUIERAS · 100% GRATIS
+      </p>
+    </div>
+  </section>
+
+
+  <!-- ================================================================
+       FOOTER
+       ================================================================ -->
+  <footer>
+    <div class="container">
+      <div class="row g-5">
+        <div class="col-lg-4">
+          <div class="footer-brand">GAME<span style="color:var(--neon-pink);">ZONE</span></div>
+          <p class="footer-desc">
+            Tu portal definitivo de videojuegos. Reseñas honestas, análisis profundos,
+            noticias frescas y una comunidad apasionada por el gaming.
+          </p>
+          <div class="mt-3">
+            <span class="pulse-dot"></span>
+            <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:2px;">ACTUALIZADO DIARIAMENTE</span>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-2">
+          <div class="footer-heading">Explorar</div>
+          <a href="#" class="footer-link">Todos los juegos</a>
+          <a href="#" class="footer-link">Top 100</a>
+          <a href="#" class="footer-link">Próximos lanzamientos</a>
+          <a href="#" class="footer-link">Géneros</a>
+          <a href="#" class="footer-link">Plataformas</a>
+        </div>
+
+        <div class="col-6 col-lg-2">
+          <div class="footer-heading">Comunidad</div>
+          <a href="#" class="footer-link">Foros</a>
+          <a href="#" class="footer-link">Discord</a>
+          <a href="#" class="footer-link">Esports</a>
+          <a href="#" class="footer-link">Torneos</a>
+          <a href="#" class="footer-link">Streaming</a>
+        </div>
+
+        <div class="col-6 col-lg-2">
+          <div class="footer-heading">Contenido</div>
+          <a href="#" class="footer-link">Reseñas</a>
+          <a href="#" class="footer-link">Guías</a>
+          <a href="#" class="footer-link">Tutoriales</a>
+          <a href="#" class="footer-link">Noticias</a>
+          <a href="#" class="footer-link">Podcasts</a>
+        </div>
+
+        <div class="col-6 col-lg-2">
+          <div class="footer-heading">Plataformas</div>
+          <a href="#" class="footer-link"><i class="bi bi-pc-display me-2"></i>PC</a>
+          <a href="#" class="footer-link"><i class="bi bi-playstation me-2"></i>PlayStation</a>
+          <a href="#" class="footer-link"><i class="bi bi-xbox me-2"></i>Xbox</a>
+          <a href="#" class="footer-link"><i class="bi bi-nintendo-switch me-2"></i>Nintendo</a>
+          <a href="#" class="footer-link"><i class="bi bi-phone me-2"></i>Mobile</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2026 GAMEZONE · TODOS LOS DERECHOS RESERVADOS</div>
+        <div>
+          <a href="#" class="social-link"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="social-link"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="social-link"><i class="bi bi-youtube"></i></a>
+          <a href="#" class="social-link"><i class="bi bi-twitch"></i></a>
+          <a href="#" class="social-link"><i class="bi bi-discord"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* ===== CURSOR PERSONALIZADO ===== */
+    const dot  = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mouseX = 0, mouseY = 0;
+    let ringX  = 0, ringY  = 0;
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      dot.style.left = mouseX + 'px';
+      dot.style.top  = mouseY + 'px';
+    });
+
+    (function animateRing() {
+      ringX += (mouseX - ringX) * 0.12;
+      ringY += (mouseY - ringY) * 0.12;
+      ring.style.left = ringX + 'px';
+      ring.style.top  = ringY + 'px';
+      requestAnimationFrame(animateRing);
+    })();
+
+    document.querySelectorAll('a, button, .game-card, .genre-card, .news-card').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        dot.style.transform  = 'translate(-50%, -50%) scale(2)';
+        dot.style.background = 'var(--neon-pink)';
+        ring.style.width  = '52px';
+        ring.style.height = '52px';
+        ring.style.borderColor = 'rgba(255,0,110,0.5)';
+      });
+      el.addEventListener('mouseleave', () => {
+        dot.style.transform  = 'translate(-50%, -50%) scale(1)';
+        dot.style.background = 'var(--neon-cyan)';
+        ring.style.width  = '36px';
+        ring.style.height = '36px';
+        ring.style.borderColor = 'rgba(0,245,255,0.5)';
+      });
+    });
+
+    /* ===== PARTÍCULAS FLOTANTES ===== */
+    const container = document.getElementById('particlesContainer');
+    for (let i = 0; i < 28; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.animationDuration = (8 + Math.random() * 14) + 's';
+      p.style.animationDelay    = (Math.random() * 12) + 's';
+      p.style.width  = (2 + Math.random() * 3) + 'px';
+      p.style.height = p.style.width;
+      const colors = ['var(--neon-cyan)', 'var(--neon-pink)', 'var(--neon-green)', '#b67eff', 'var(--neon-yellow)'];
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      container.appendChild(p);
+    }
+
+    /* ===== CONTADORES ANIMADOS ===== */
+    function animateCounter(el, target, duration) {
+      let start = 0;
+      const step = (timestamp) => {
+        if (!start) start = timestamp;
+        const progress = Math.min((timestamp - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.floor(eased * target) + (target >= 100 ? '+' : '');
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = target + '+';
+      };
+      requestAnimationFrame(step);
+    }
+
+    /* ===== INTERSECTION OBSERVER ===== */
+    const observerOptions = { threshold: 0.15 };
+
+    const fadeObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          fadeObserver.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.fade-in-up, .timeline-item').forEach(el => fadeObserver.observe(el));
+
+    /* Progress bars animation */
+    const barObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.progress-fill, .score-bar-fill').forEach(bar => {
+            const w = bar.getAttribute('data-width');
+            if (w) setTimeout(() => { bar.style.width = w + '%'; }, 200);
+          });
+          barObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    document.querySelectorAll('#rankingsContainer, .compare-table').forEach(el => barObserver.observe(el));
+
+    /* Counter animation on hero */
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('[data-target]').forEach(el => {
+            animateCounter(el, parseInt(el.getAttribute('data-target')), 2000);
+          });
+          counterObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.hero-stats').forEach(el => counterObserver.observe(el));
+
+    /* ===== SCROLL SUAVE PARA NAVBAR LINKS ===== */
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    /* ===== NAVBAR ACTIVE ON SCROLL ===== */
+    window.addEventListener('scroll', () => {
+      const navbar = document.querySelector('.navbar-gamezone');
+      if (window.scrollY > 80) {
+        navbar.style.background = 'rgba(5, 10, 20, 0.97)';
+      } else {
+        navbar.style.background = 'rgba(5, 10, 20, 0.92)';
+      }
+    });
+
+    /* ===== GLITCH EFFECT RANDOM TRIGGER ===== */
+    const heroTitle = document.querySelector('.hero-title');
+    if (heroTitle) {
+      heroTitle.setAttribute('data-text', heroTitle.innerText);
+    }
+
+    /* ===== TILT EFFECT ON GAME CARDS ===== */
+    document.querySelectorAll('.game-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect  = card.getBoundingClientRect();
+        const cx    = rect.left + rect.width / 2;
+        const cy    = rect.top  + rect.height / 2;
+        const dx    = (e.clientX - cx) / (rect.width / 2);
+        const dy    = (e.clientY - cy) / (rect.height / 2);
+        card.style.transform = `translateY(-8px) scale(1.01) rotateX(${-dy * 4}deg) rotateY(${dx * 4}deg)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'translateY(0) scale(1) rotateX(0) rotateY(0)';
+        card.style.transition = 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+      });
+    });
+
+    /* ===== EASTER EGG: KONAMI CODE ===== */
+    const konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+    let konamiIdx = 0;
+    document.addEventListener('keydown', (e) => {
+      if (e.key === konami[konamiIdx]) {
+        konamiIdx++;
+        if (konamiIdx === konami.length) {
+          document.body.style.animation = 'rainbowFlash 1s ease';
+          alert('🎮 ¡CÓDIGO KONAMI ACTIVADO! +30 vidas');
+          konamiIdx = 0;
+        }
+      } else { konamiIdx = 0; }
+    });
+  </script>
+</body>
+</html>
